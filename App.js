@@ -10,16 +10,12 @@ const Stack = createNativeStackNavigator();
 
 export default function App() {
   return (
-    <PaperProvider>
-      <Appbar.Header elevated>
-        <Appbar.Content title="GitExplorer" />
-      </Appbar.Header>
       <NavigationContainer>
         <Stack.Navigator>
-          <Stack.Screen name="Map" component={Map} />
           <Stack.Screen name="MyPlaces" component={MyPlaces} />
+          <Stack.Screen name="Map" component={Map} />
         </Stack.Navigator>
       </NavigationContainer>
-    </PaperProvider>
+   
   );
 };
