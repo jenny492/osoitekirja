@@ -9,10 +9,15 @@
     "web": "expo start --web"
   },
   "dependencies": {
-    "expo": "55.0.10-canary-20260327-0789fbc",
+    "@react-navigation/native-stack": "^7.14.9",
+    "expo": "^54.0.33",
+    "expo-sqlite": "~16.0.10",
     "expo-status-bar": "55.0.5-canary-20260327-0789fbc",
     "react": "19.2.0",
-    "react-native": "0.83.4"
+    "react-native": "0.83.4",
+    "react-native-maps": "1.20.1",
+    "react-native-paper": "^5.15.0",
+    "react-native-safe-area-context": "~5.6.0"
   },
   "private": true
 }
