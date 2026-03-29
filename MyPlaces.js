@@ -10,13 +10,6 @@ export default function MyPlaces({ navigation }) {
 
     const [places, setPlaces] = useState([]);
     const [address, setAddress] = useState('');
-    const defaultCoordinates = {
-        latitude: 60.200692,
-        longitude: 24.934302,
-        latitudeDelta: 0.0322,
-        longitudeDelta: 0.0221,
-    };
-    const [coordinates, setCoordinates] = useState(defaultCoordinates);
 
     const initialize = async () => {
         try {
@@ -34,9 +27,15 @@ export default function MyPlaces({ navigation }) {
         if (address.length === 0) {
             return;
         }
-        await getCoordinates();
+        const fetchedCoordinates = await getCoordinates();
+
+        if (!fetchedCoordinates) {
+            console.error('No coordinates found for address');
+            return;
+        }
+
         try {
-            await db.runAsync('INSERT INTO myplaces (address, coordinates) VALUES (?, ?)', address, coordinates);
+            await db.runAsync('INSERT INTO myplaces (address, coordinates) VALUES (?, ?)', address, JSON.stringify(fetchedCoordinates));
             await updateList();
             setAddress('');
         } catch (error) {
@@ -51,13 +50,11 @@ export default function MyPlaces({ navigation }) {
         } catch (error) {
             console.error('Could not update list', error)
         }
-        console.log(places);
-        console.log(coordinates);
     };
 
     const deleteItem = async (id) => {
         try {
-            await db.runAsync('DELETE FROM shoppinglist WHERE id=?', id); // tässä on oltava async, koska muuten ei odoteta, että tietokanta on valmis ennen kuin päivitetään lista
+            await db.runAsync('DELETE FROM shoppinglist WHERE id=?', id);
             await updateList();
         }
         catch (error) {
@@ -69,16 +66,19 @@ export default function MyPlaces({ navigation }) {
         if (!address) {
             return;
         }
+
         const apiKey = process.env.EXPO_PUBLIC_API_KEY;
         const url = `https://maps.googleapis.com/maps/api/geocode/json?address=${address}&key=${apiKey}`;
+
         try {
             const response = await fetch(url);
             const data = await response.json();
-            setCoordinates(prev => ({
-                ...prev,
+            return {
                 latitude: data.results[0].geometry.location.lat,
                 longitude: data.results[0].geometry.location.lng,
-            }))
+                latitudeDelta: 0.0322,
+                longitudeDelta: 0.0221,
+            };
         } catch (error) {
             console.error('Error fetching geocode data:', error);
         }
@@ -102,7 +102,7 @@ export default function MyPlaces({ navigation }) {
                 renderItem={({ item }) =>
                     <View>
                         <Text>{item.address}</Text>
-                        <Button onPress={() => navigation.navigate('Map', item.coordinates)}>
+                        <Button onPress={() => navigation.navigate('Map', { coordinates: JSON.parse(item.coordinates) })}>
                             Show on map
                         </Button>
                         <Divider />
