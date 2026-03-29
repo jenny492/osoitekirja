@@ -10,12 +10,13 @@ const Stack = createNativeStackNavigator();
 
 export default function App() {
   return (
+    <PaperProvider>
       <NavigationContainer>
         <Stack.Navigator>
           <Stack.Screen name="MyPlaces" component={MyPlaces} />
           <Stack.Screen name="Map" component={Map} />
         </Stack.Navigator>
       </NavigationContainer>
-   
+    </PaperProvider>
   );
 };
