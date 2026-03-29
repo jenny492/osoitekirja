@@ -5,30 +5,7 @@ import { View } from 'react-native';
 
 export default function Map({ route }) {
 
-  const { address } = route.params;
-  const [coordinates, setCoordinates] = [''];
-
-  const showOnMap = async () => {
-    if (!address) {
-      return;
-    }
-    const apiKey = process.env.EXPO_PUBLIC_API_KEY;
-    const url = `https://maps.googleapis.com/maps/api/geocode/json?address=${address}&key=${apiKey}`;
-    try {
-      const response = await fetch(url);
-      const data = await response.json();
-      // tallennetaan koordinaatit tilaan, jotta kartta päivittyy
-      setCoordinates(prev => ({
-        ...prev,
-        latitude: data.results[0].geometry.location.lat,
-        longitude: data.results[0].geometry.location.lng,
-      }))
-    } catch (error) {
-      console.error('Error fetching geocode data:', error);
-    }
-  };
-
-  useEffect(() => { showOnMap(); }, []);
+  const { coordinates } = route.params;
 
   return (
     <View>
