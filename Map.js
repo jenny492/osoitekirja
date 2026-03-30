@@ -7,7 +7,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 export default function Map({ route }) {
 
   const { coordinates } = route.params;
-  console.log(coordinates);
 
   return (
     <SafeAreaView style={styles.container}>

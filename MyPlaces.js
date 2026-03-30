@@ -1,7 +1,7 @@
 import * as SQLite from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import { Text, Button, TextInput, Divider } from 'react-native-paper';
-import { FlatList, View } from 'react-native';
+import { FlatList, Pressable, View } from 'react-native';
 import { useState, useEffect } from 'react';
 
 const db = SQLite.openDatabaseSync('myplacesdb');
@@ -52,9 +52,9 @@ export default function MyPlaces({ navigation }) {
         }
     };
 
-    const deleteItem = async (id) => {
+    const deleteAddress = async (id) => {
         try {
-            await db.runAsync('DELETE FROM shoppinglist WHERE id=?', id);
+            await db.runAsync('DELETE FROM myplaces WHERE id=?', id);
             await updateList();
         }
         catch (error) {
@@ -101,7 +101,9 @@ export default function MyPlaces({ navigation }) {
                 keyExtractor={item => item.id.toString()}
                 renderItem={({ item }) =>
                     <View>
-                        <Text>{item.address}</Text>
+                        <Pressable onLongPress={() => deleteAddress(item.id)}>
+                            <Text>{item.address}</Text>
+                        </Pressable>
                         <Button onPress={() => navigation.navigate('Map', { coordinates: JSON.parse(item.coordinates) })}>
                             Show on map
                         </Button>
