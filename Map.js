@@ -1,31 +1,27 @@
 import { StatusBar } from 'expo-status-bar';
 import MapView, { Marker } from 'react-native-maps';
-import { Text } from 'react-native-paper';
 import { View, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function Map({ route }) {
 
   const { coordinates } = route.params;
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View>
       <MapView
-        style={{ width: '100%', height: '100%', flex: 1 }}
+        style={styles.map}
         region={coordinates}>
         <Marker
           coordinate={coordinates} />
       </MapView>
       <StatusBar style="auto" />
-    </SafeAreaView>
+    </View>
   );
-}
+};
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
+  map: {
+    width: '100%',
+    height: '100%',
   },
 });

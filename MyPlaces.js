@@ -1,7 +1,7 @@
 import * as SQLite from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
-import { Text, Button, TextInput, Divider } from 'react-native-paper';
-import { FlatList, Pressable, View } from 'react-native';
+import { Text, Button, TextInput, Divider, Icon } from 'react-native-paper';
+import { FlatList, Pressable, View, StyleSheet, Alert } from 'react-native';
 import { useState, useEffect } from 'react';
 
 const db = SQLite.openDatabaseSync('myplacesdb');
@@ -30,7 +30,7 @@ export default function MyPlaces({ navigation }) {
         const fetchedCoordinates = await getCoordinates();
 
         if (!fetchedCoordinates) {
-            console.error('No coordinates found for address');
+            Alert.alert('Error', 'No coordinates found for address.');
             return;
         }
 
@@ -39,6 +39,7 @@ export default function MyPlaces({ navigation }) {
             await updateList();
             setAddress('');
         } catch (error) {
+            Alert.alert('Error', 'Could not save address to database.');
             console.error('Could not save to database', error)
         }
     };
@@ -85,33 +86,73 @@ export default function MyPlaces({ navigation }) {
     };
 
     return (
-        <View>
-            <Text>PLACEFINDER</Text>
+        <View style={styles.container}>
+            <Text style={{ margin: 20 }} variant="titleMedium">PLACEFINDER</Text>
             <TextInput
-                style={{ width: '90%', marginBottom: 10 }}
+                style={styles.input}
                 label="Address"
                 value={address}
                 onChangeText={text => setAddress(text)}
             />
-            <Button onPress={saveAddress}>
+            <Button
+                style={styles.button}
+                mode="contained"
+                icon="content-save"
+                onPress={saveAddress}>
                 Save
             </Button>
             <FlatList
                 data={places}
                 keyExtractor={item => item.id.toString()}
                 renderItem={({ item }) =>
-                    <View>
-                        <Pressable onLongPress={() => deleteAddress(item.id)}>
-                            <Text>{item.address}</Text>
-                        </Pressable>
-                        <Button onPress={() => navigation.navigate('Map', { coordinates: JSON.parse(item.coordinates) })}>
-                            Show on map
-                        </Button>
+                    <View style={styles.listItemWrapper}>
+                        <View style={styles.listItem}>
+                            <Pressable onLongPress={() => deleteAddress(item.id)}>
+                                <Text variant="bodyMedium">{item.address}</Text>
+                            </Pressable>
+                            <Pressable style={styles.mapLink} onPress={() => navigation.navigate('Map', { coordinates: JSON.parse(item.coordinates) })}>
+                                <Text variant="bodyMedium" >Show on map</Text>
+                                <Icon
+                                    source="chevron-right"
+                                    size={20}
+                                />
+                            </Pressable>
+                        </View>
                         <Divider />
                     </View>}
             />
-
             <StatusBar style="auto" />
         </View>
     );
-}
+};
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        backgroundColor: '#fff',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    input: {
+        width: '90%',
+        marginBottom: 10
+    },
+    button: {
+        marginBottom: 20,
+        width: '90%',
+    },
+    listItemWrapper: {
+        width: '90%',
+        alignSelf: 'center',
+    },
+    listItem: {
+        width: '100%',
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        paddingVertical: 15,
+    },
+    mapLink: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+});
